@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+  <head>
+    <meta charset="utf-8">
+    <title>OneStopRNAseq</title>
+    <link rel="stylesheet" href="CSS/reset_stylesheet.css">
+    <link rel="stylesheet" href="CSS/style_header.css">
+    <link rel="stylesheet" href="CSS/style_about.css">
+  </head>
+
+  <header>
+    <nav>
+      <!-- <a href="#">
+        <img src="img/lock.png" alt="logo-login" width=50px>
+      </a> -->
+      <ul>
+        <li><a href="index.php">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="https://www.dropbox.com/s/bwdah4vxl9vx2te/UserGuideOneStopRNAseq.pdf?dl=0" target="_blank">Help</a></li>
+        <!-- <li id="btn-admin">
+          <form action="includes/../admin_login.php" method="post">
+            <button name="admin_login">ADMIN</button>
+          </form>
+        </li> -->
+      </ul>
+    </nav>
+  </header>
+
+  <body>
+    <div id="about-div">
+      <h2>Software and parameter settings used by the OneStopRNAseq workflow (v1.0.0)</h2>
+      <div id="div-table">
+        <table id="table-software">
+          <tr>
+            <th>Tool</th>
+            <th>Version</th>
+            <th>Parameter for users<br>(and default values)</th>
+            <th>Parameter</th>
+            <th>Link and publication</th>
+          </tr>
+
+          <tr>
+            <td>FastQC</td>
+            <td>0.11.5</td>
+            <td>None</td>
+            <td>Default</td>
+            <td>https://www.bioinformatics.babraham.ac.uk/projects/fastqc/</td>
+          </tr>
+
+          <tr>
+            <td>MultiQC</td>
+            <td>1.6</td>
+            <td>None</td>
+            <td>Default</td>
+            <td>https://multiqc.info<br>(Ewels et al., 2016)</td>
+          </tr>
+
+          <tr>
+            <td>STAR</td>
+            <td>2.7.5a</td>
+            <td>None</td>
+            <td>
+              STAR
+                     <br>--runThreadN {threads}
+                     <br>--genomeDir {INDEX}
+                     <br>--sjdbGTFfile {gtf}
+                     <br>--readFilesCommand zcat
+                     <br>--readFilesIn {reads}
+                     <br>--outFileNamePrefix {name}
+                     <br>--outFilterType BySJout
+                     <br>--outMultimapperOrder Random
+                     <br>--outFilterMultimapNmax 200
+                     <br>--alignSJoverhangMin 8
+                     <br>--alignSJDBoverhangMin 3
+                     <br>--outFilterMismatchNmax 999
+                     <br>--outFilterMismatchNoverReadLmax 0.05
+                     <br>--alignIntronMin 20
+                     <br>--alignIntronMax 1000000
+                     <br>--outFilterIntronMotifs RemoveNoncanonicalUnannotated
+                     <br>--outSAMstrandField None
+                     <br>--outSAMtype BAM Unsorted
+                     <br>--quantMode GeneCounts
+                     <br>--outReadsUnmapped Fastx
+            </td>
+            <td>https://github.com/alexdobin/STAR<br>(Dobin et al., 2013)</td>
+          </tr>
+
+          <tr>
+            <td>QoRTs</td>
+            <td>1.3.6</td>
+            <td>None</td>
+            <td>Default</td>
+            <td>https://hartleys.github.io/QoRTs/<br>(Hartley & Mullikin, 2015)</td>
+          </tr>
+
+          <tr>
+            <td>SAMtools</td>
+            <td>1.3.6</td>
+            <td>None</td>
+            <td>Default with more RAM and threads</td>
+            <td>http://www.htslib.org/<br>(Li et al., 2009)</td>
+          </tr>
+
+          <tr>
+            <td>featureCounts</td>
+            <td>2.0.0</td>
+            <td>strandness (Auto)<br>MODE: (strict)</td>
+            <td>MODE strict paired-end:
+                <br>-Q 20 --minOverlap 1
+                <br>--fracOverlap 0 -p -B -C
+                <br>
+                <br>MODE liberal paired-end:
+                <br>-M --primary -Q 0
+                <br>--minOverlap 1 --fracOverlap 0 -p
+                <br>
+                <br>MODE strict single-end:
+                <br>-Q 20 --minOverlap 1
+                <br>--fracOverlap 0
+                <br>
+                <br>MODE liberal single-end:
+                <br>-M --primary -Q 0
+                <br>--minOverlap 1 --fracOverlap 0
+            </td>
+            <td>http://bioinf.wehi.edu.au/featureCounts/<br>(Liao et al., 2014)</td>
+          </tr>
+
+          <tr>
+            <td>SalmonTE</td>
+            <td>0.4</td>
+            <td>None</td>
+            <td>python SalmonTE.py quant
+                <br>--reference={ref} --exprtype=count
+                <br>--num_threads={threads}
+                <br>{read1} {read2}
+            </td>
+            <td>https://github.com/LiuzLab/SalmonTE<br>(Jeong et al., 2018)</td>
+          </tr>
+
+          <tr>
+            <td>DESeq2</td>
+            <td>1.28.1</td>
+            <td>MAX_FDR (0.05)
+                <br>MIN_LFC (0.585)
+                <br>cooksCutoff (True)
+                <br>independentFiltering (False)
+            </td>
+            <td>With batch effect:
+                <br>design = ~  0 + group + batch
+                <br>
+                <br>Without batch effect:
+                <br>design = ~  0 + group
+            </td>
+            <td>https://bioconductor.org/packages/release/bioc/html/DESeq2.html<br>(Love et al., 2014)</td>
+          </tr>
+
+          <tr>
+            <td>DEXSeq</td>
+            <td>1.34.0</td>
+            <td>None</td>
+            <td>default</td>
+            <td>https://bioconductor.org/packages/release/bioc/html/DEXSeq.html<br>(Anders et al., 2012)</td>
+          </tr>
+
+          <tr>
+            <td>rMATS</td>
+            <td>4.1.0</td>
+            <td>None</td>
+            <td>python rmats.py
+                <br>--b1 b1.txt --b2 b2.txt
+                <br>--gtf {gtf} -t {type}
+                <br>--readLength {length}
+                <br>--variable-read-length
+                <br>--libType {strandness}
+                <br>--nthread {threads}
+                <br>--tstat {threads}
+                <br>--cstat 0.2
+                <br>--od output
+                <br>--tmp tmp
+            </td>
+            <td>http://rnaseq-mats.sourceforge.net/rmats4.1.0/<br>(Shen et al., 2014)</td>
+          </tr>
+
+          <tr>
+            <td>GSEA</td>
+            <td>4.0.3</td>
+            <td>NPLOTS (100)</td>
+            <td>gsea-cli.sh GSEAPreranked
+                <br>-gmx {db} -rpt_label {db}
+                <br>-rnk {rnk}
+                <br>-norm meandiv -nperm 1000
+                <br>-scoring_scheme classic
+                <br>-create_svgs {svg}
+                <br>-make_sets true
+                <br>-rnd_seed timestamp
+                <br>-zip_report false
+                <br>-set_max 15000 -set_min 15
+                <br>-plot_top_x {GSEA_NPLOTS}
+                <br>-out ./gsea/{contrast}
+            </td>
+            <td>https://www.gsea-msigdb.org/gsea/index.jsp<br>(Subramanian et al., 2005)</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="div-notes">
+        <h2>Notes:</h2>
+        <div class="div-note">
+          <p class="note-title">>>> featureCounts MODE parameter:</p>
+          <p class="p-about">
+            strict: only uniquely mapped reads included in gene quantification, this setting is default.
+          </p>
+          <p class="p-about">
+            liberal: reads mapped equally well to multiple locations on the genome will also be quantified to one of the locations randomly, this setting is useful if you know your genes of interest have multiple copies on the genome, e.g. histone genes
+          </p>
+        </div>
+
+        <div class="div-note">
+          <p class="note-title">>>> DESeq2 cooksCutoff parameter:</p>
+          <p class="p-about">
+            Source: https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html
+          </p>
+          <p class="p-about">
+            RNA-seq data sometimes contain isolated instances of very large counts that are apparently unrelated to the experimental or study design, and which may be considered outliers. There are many reasons why outliers can arise, including rare technical or experimental artifacts, read mapping problems in the case of genetically differing samples, and genuine, but rare biological events. In many cases, users appear primarily interested in genes that show a consistent behavior, and this is the reason why by default, genes that are affected by such outliers are set aside by DESeq2, or if there are sufficient samples, outlier counts are replaced for model fitting. These two behaviors are described below.
+          </p>
+          <p class="p-about">
+            The DESeq function calculates, for every gene and for every sample, a diagnostic test for outliers called Cook’s distance. Cook’s distance is a measure of how much a single sample is influencing the fitted coefficients for a gene, and a large value of Cook’s distance is intended to indicate an outlier count.
+          </p>
+          <p class="p-about">
+            The results function automatically flags genes which contain a Cook’s distance above a cutoff for samples which have 3 or more replicates. The p values and adjusted p values for these genes are set to NA. At least 3 replicates are required for flagging, as it is difficult to judge which sample might be an outlier with only 2 replicates. This filtering can be turned off by setting cooksCutoff to FALSE.
+          </p>
+          <p class="p-about">
+            With many degrees of freedom – i.,e., many more samples than number of parameters to be estimated – it is undesirable to remove entire genes from the analysis just because their data include a single count outlier. When there are 7 or more replicates for a given sample, the DESeq function will automatically replace counts with large Cook’s distance with the trimmed mean over all samples, scaled up by the size factor or normalization factor for that sample. This approach is conservative, it will not lead to false positives, as it replaces the outlier value with the value predicted by the null hypothesis. This outlier replacement only occurs when there are 7 or more replicates.
+          </p>
+          <p class="p-about">
+            The default Cook’s distance cutoff for the two behaviors described above depends on the sample size and number of parameters to be estimated. The default is to use the 99% quantile of the F(p,m-p) distribution (with p the number of parameters including the intercept and m number of samples).
+          </p>
+        </div>
+
+        <div class="div-note">
+          <p class="note-title">>>> DESeq2 independentFilter parameter:</p>
+          <p class="p-about">
+            Source: https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html#independent-filtering-of-results
+          </p>
+          <p class="p-about">
+            The results function of the DESeq2 package performs independent filtering by default using the mean of normalized counts as a filter statistic. A threshold on the filter statistic is found which optimizes the number of adjusted p values lower than a significance level MAX_FDR. In other words, independent filtering is to maximize number of significant DE genes detected, or to increase the power of detection (theory details see source). The adjusted p values for the genes which do not pass the filter threshold are set to NA. Independent filtering can be turned off by setting independentFiltering to FALSE, so that every gene detected will have a padj (FDR) created.
+          </p>
+        </div>
+
+        <div class="div-note">
+          <p class="note-title">>>> GSEA NPLOTS parameter:</p>
+          <p class="p-about"> Number of top gene sets (ranked by p-value) that will have enrichment plot created. The default is 100.</p>
+        </div>
+
+        <div class="div-note">
+          <p class="note-title">>>> Genomes and annotations:</p>
+          <table id="table2">
+            <tr>
+              <th>Species</th>
+              <th>Genome</th>
+              <th>Annotation</th>
+            </tr>
+
+            <tr>
+              <td>Human</td>
+              <td>hg38</td>
+              <td>gencode.v34.primary_assembly.annotation.gtf</td>
+            </tr>
+
+            <tr>
+              <td>Mouse</td>
+              <td>mm10</td>
+              <td>gencode.vM25.primary_assembly.annotation.gtf</td>
+            </tr>
+
+            <tr>
+              <td>Yeast</td>
+              <td>R64-1-1</td>
+              <td>Saccharomyces_cerevisiae.R64-1-1.90.gtf</td>
+            </tr>
+
+            <tr>
+              <td>Worm</td>
+              <td>WBcel235</td>
+              <td>Caenorhabditis_elegans.WBcel235.90.gtf</td>
+            </tr>
+
+            <tr>
+              <td>Fruit Fly</td>
+              <td>BDGP6</td>
+              <td>Drosophila_melanogaster.BDGP6.22.96.gtf</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="div-ref">
+        <h2>References:</h2>
+        <p class="p-ref">Anders, S., Reyes, A., & Huber, W. (2012). Detecting differential usage of exons from RNA-seq data. Genome Research, 22(10), 2008–2017. https://doi.org/10.1101/gr.133744.111</p>
+        <p class="p-ref">Dobin, A., Davis, C. A., Schlesinger, F., Drenkow, J., Zaleski, C., Jha, S., Batut, P., Chaisson, M., & Gingeras, T. R. (2013). STAR: Ultrafast universal RNA-seq aligner. Bioinformatics. https://doi.org/10.1093/bioinformatics/bts635</p>
+        <p class="p-ref">Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: Summarize analysis results for multiple tools and samples in a single report. Bioinformatics. https://doi.org/10.1093/bioinformatics/btw354</p>
+        <p class="p-ref">Hartley, S. W., & Mullikin, J. C. (2015). QoRTs: A comprehensive toolset for quality control and data processing of RNA-Seq experiments. BMC Bioinformatics. https://doi.org/10.1186/s12859-015-0670-5</p>
+        <p class="p-ref">Jeong, H. H., Yalamanchili, H. K., Guo, C., Shulman, J. M., & Liu, Z. (2018). An ultra-fast and scalable quantification pipeline for transposable elements from next generation sequencing data. Pacific Symposium on Biocomputing, 0(212669), 168–179. https://doi.org/10.1142/9789813235533_0016</p>
+        <p class="p-ref">Li, H., Handsaker, B., Wysoker, A., Fennell, T., Ruan, J., Homer, N., Marth, G., Abecasis, G., & Durbin, R. (2009). The Sequence Alignment/Map format and SAMtools. Bioinformatics. https://doi.org/10.1093/bioinformatics/btp352</p>
+        <p class="p-ref">Liao, Y., Smyth, G. K., & Shi, W. (2014). FeatureCounts: An efficient general purpose program for assigning sequence reads to genomic features. Bioinformatics. https://doi.org/10.1093/bioinformatics/btt656</p>
+        <p class="p-ref">Love, M. I., Huber, W., Anders, S., Love, M. I., Huber, W., & Anders, S. (2014). Moderated estimation of fold change and dispersion for RNA-Seq data with DESeq2 Moderated estimation of fold change and dispersion for RNA-Seq data with DESeq2.</p>
+        <p class="p-ref">Shen, S., Park, J. W., Lu, Z. X., Lin, L., Henry, M. D., Wu, Y. N., Zhou, Q., & Xing, Y. (2014). rMATS: Robust and flexible detection of differential alternative splicing from replicate RNA-Seq data. Proceedings of the National Academy of Sciences of the United States of America. https://doi.org/10.1073/pnas.1419161111</p>
+        <p class="p-ref">Subramanian, A., Tamayo, P., Mootha, V. K., Mukherjee, S., Ebert, B. L., Gillette, M. A., Paulovich, A., Pomeroy, S. L., Golub, T. R., Lander, E. S., & Mesirov, J. P. (2005). Gene set enrichment analysis: A knowledge-based approach for interpreting genome-wide expression profiles. Proceedings of the National Academy of Sciences. https://doi.org/10.1073/pnas.0506580102</p>
+      </div>
+    </div>
+  </body>
+
+  <footer>
+    <div id="footer-div1">
+      <p style="padding:13px 20px;color:white;font-size:14px;">This is an official page of the University of Massachusetts Medical School</p>
+      <p style="padding:5px 20px;color:white;font-size:13px;">Molecular, Cell and Cancer Biology (MCCB) • 364 Plantation Street Worcester, Massachusetts 01605<p class="p-about">
+      <p style="padding:5px 20px;color:white;font-size:13px;"><strong>Questions or Comments?</strong> Email: MCCBweb@umassmed.edu Phone: 508-856-8989</p>
+    </div>
+    <div id="footer-div2">
+      <img src="images/umms_logo.jpg" alt="">
+    </div>
+  </footer>
+
+</html>

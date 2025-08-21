@@ -1,0 +1,20 @@
+BuenColors              BuenColors
+L_border                Axes along the bottom and left
+ejc_color_map           A mapping function to specific colors for UKBB
+                        single-cell heme paper.
+ejc_color_maps          List of maps between annotations and specified
+                        colors for scHeme/UKBB project
+g_legend                Extract a legend from ggplot
+get_density             Compute the density of points in a grid
+jdb_color_map           A mapping function to specific colors.
+jdb_color_maps          List of maps between annotations and specified
+                        colors.
+jdb_palette             A palette generator
+jdb_palettes            Complete list of palettes
+numberToColorVec        Maps numeric vector to color palette
+pretty_plot             Get rid of gridlines, etc.
+shuf                    Randomly shuffle the plotting order
+tf1_color_map           A mapping function to specific colors for the
+                        TF1 clone paper
+tf1_color_maps          List of maps between annotations and specified
+                        colors for the TF1 phylogeny analyses.

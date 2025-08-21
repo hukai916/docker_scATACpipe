@@ -1,0 +1,105 @@
+version: 2.1
+# orbs:
+#   singularity: singularity/singularity@1.0.10
+jobs:
+  build_images_and_deploy:
+    machine:
+      image: ubuntu-1604:202007-01
+      docker_layer_caching: true
+    steps:
+# Singularity things are axed for now since we don't do anything with the images
+#       - singularity/install-go
+#       - singularity/debian-install-3
+      # Checkout this Github repo
+      - checkout
+      - run:
+          name: Build and push Docker image
+          command: |
+            #the only known safe way to pass build time arguments into Docker https://docs.docker.com/develop/develop-images/build_enhancements/#new-docker-build-secret-information
+            #we are not pushing this container out since these are live Dockerhub repos
+            touch GITHUB_PAT
+            echo $GITHUB_PAT > GITHUB_PAT
+            DOCKER_BUILDKIT=1 docker build -t bioraddbg/$CIRCLE_PROJECT_REPONAME:$CIRCLE_BRANCH --secret id=GITHUB_PAT,src=GITHUB_PAT .
+#            docker login -u $DOCKER_USER -p $DOCKER_PASS
+#            docker push bioraddbg/$CIRCLE_PROJECT_REPONAME:$CIRCLE_BRANCH
+#       - run:
+#           name: Build Singularity image
+#           command: |
+#             sed -i "s/From: bioraddbg\/$CIRCLE_PROJECT_REPONAME:latest/From: bioraddbg\/$CIRCLE_PROJECT_REPONAME:$CIRCLE_BRANCH/" $CIRCLE_PROJECT_REPONAME.def
+#             sudo singularity build $CIRCLE_PROJECT_REPONAME-$CIRCLE_BRANCH.simg $CIRCLE_PROJECT_REPONAME.def
+      - run:
+          name: Clone Generic Hosted Repo
+          command: |
+            git clone "https://${GITHUB_PAT}@github.com/digitalbiology/pipeline_aws_containerization.git"
+            cd pipeline_aws_containerization
+            git checkout bfx-batch-compute-env
+            ./builder.sh bioraddbg/$CIRCLE_PROJECT_REPONAME:$CIRCLE_BRANCH ../
+            cd ..
+      - run:
+          name: Build AWS config and credentials with environment variables
+          command: |
+            touch ~/myConstants.sh
+            if [ "${CIRCLE_BRANCH}" == "prod" ]; then
+            cat > ~/myConstants.sh \<<EOF
+            ACCESS_KEY_ID=${AWS_PROD_ACCESS_KEY_ID}
+            SECRET_ACCESS_KEY=${AWS_PROD_SECRET_ACCESS_KEY}
+            AWS_ACCOUNT_ID=${AWS_PROD_ACCOUNT_ID}
+            EOF
+            elif [ "${CIRCLE_BRANCH}" == "test" ]; then
+            cat > ~/myConstants.sh \<<EOF
+            ACCESS_KEY_ID=${AWS_TEST_ACCESS_KEY_ID}
+            SECRET_ACCESS_KEY=${AWS_TEST_SECRET_ACCESS_KEY}
+            AWS_ACCOUNT_ID=${AWS_TEST_ACCOUNT_ID}
+            EOF
+            else
+            cat > ~/myConstants.sh \<<EOF
+            ACCESS_KEY_ID=${AWS_DEV_ACCESS_KEY_ID}
+            SECRET_ACCESS_KEY=${AWS_DEV_SECRET_ACCESS_KEY}
+            AWS_ACCOUNT_ID=${AWS_DEV_ACCOUNT_ID}
+            EOF
+            fi
+            
+            source ~/myConstants.sh
+            aws configure set aws_access_key_id ${ACCESS_KEY_ID}
+            aws configure set aws_secret_access_key ${SECRET_ACCESS_KEY}
+      - run:
+          name: Loop through regions, log in and push to AWS ECR
+          command: |
+            source ~/myConstants.sh
+            REGIONS=( us-west-2 )
+            for REGION in ${REGIONS[*]}; do
+              # log into ECR
+              
+              AWS_ECR_ACCOUNT_URL=${AWS_ACCOUNT_ID}.dkr.ecr.${REGION}.amazonaws.com
+              
+              aws ecr get-login --region $REGION | cut -f6 -d' ' | docker login --username AWS --password-stdin $AWS_ECR_ACCOUNT_URL
+            
+              # check if repo exists
+              repo_uri=$(cut -f6 <(aws --region $REGION --output text ecr describe-repositories --repository-names "bioraddbg/$CIRCLE_PROJECT_REPONAME" || true))
+              
+              # create repo if it does not
+              if [ -z "$repo_uri" ]; then
+                echo "Creating repo in ECR"
+                    repo_uri=$(aws --region $REGION --output text ecr create-repository --repository-name "bioraddbg/$CIRCLE_PROJECT_REPONAME" | cut -f7)
+                echo "Created ${repo_uri}"
+              fi
+              
+              echo "Pushing to ${repo_uri}"
+              
+              docker tag bioraddbg/$CIRCLE_PROJECT_REPONAME:$CIRCLE_BRANCH-hosted ${AWS_ECR_ACCOUNT_URL}/bioraddbg/$CIRCLE_PROJECT_REPONAME:$CIRCLE_BRANCH-hosted
+              docker push ${AWS_ECR_ACCOUNT_URL}/bioraddbg/$CIRCLE_PROJECT_REPONAME:$CIRCLE_BRANCH-hosted
+            done
+workflows:
+  version: 2.1 
+  build_and_deploy:
+    jobs:
+      - build_images_and_deploy:
+          context:
+            - AWS ATAC-SEQ
+          filters:
+            branches:
+              only:
+                # - dev
+                # - test
+                # - master
+                - nextflow

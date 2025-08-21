@@ -1,0 +1,20 @@
+#!/bin/bash
+set timeout 10
+
+set privateKey [lindex $argv 0]
+set targetFolder [lindex $argv 1]
+set destFolder [lindex $argv 2]
+set passPhrase [lindex $argv 3]
+set accountID [lindex $argv 4]
+
+spawn /bin/bash
+
+expect ""
+send -- "sshfs -o ServerAliveInterval=15,reconnect,allow_other,follow_symlinks,uid=1000,gid=1000 -o IdentityFile=/var/www/protected/$privateKey $accountID@192.168.201.132:$targetFolder $destFolder\r"
+#send -- "sshfs -o ServerAliveInterval=15,reconnect,allow_other,follow_symlinks,uid=1000,gid=1000 -o IdentityFile=~/.ssh/id_rsa $accountID@192.168.201.132:$targetFolder $destFolder\r"
+
+expect "Enter passphrase for key*"
+send -- "$passPhrase\r"
+
+expect eof
+exit 0

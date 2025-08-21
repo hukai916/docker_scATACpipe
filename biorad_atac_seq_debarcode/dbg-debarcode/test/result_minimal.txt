@@ -1,0 +1,8 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.6.5, pytest-3.7.2, py-1.5.4, pluggy-0.7.1
+rootdir: /Users/u100913, inifile:
+collected 16 items
+
+test/test_container.py ................                                  [100%]
+
+========================= 16 passed in 515.54 seconds ==========================

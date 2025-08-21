@@ -1,0 +1,4 @@
+Adapted from bioraddbg toolkit:
+  1. Using Xenial as base image;
+  2. Remove entrypoint
+  3. Update to FastQC 0.11.9 from 0.11.7

@@ -1,0 +1,9 @@
+callKnee                kneecallr
+getLocalMinima          getLocalMinima
+getMode                 getMode
+plotCountDensity        plotCountDensity
+plotKnee                plotKnee - Only works with defualt setting of
+                        callKnee
+plotSampleCounts        plotSampleCounts
+plotSampleCountsDownsampled
+                        plotSampleCountsDownsampled

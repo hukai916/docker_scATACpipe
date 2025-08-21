@@ -1,0 +1,10 @@
+callKnee	callKnee
+getLineColors	getLineColors
+getLocalMinCounts	getLocalMinCounts
+getLocalMinima	getLocalMinima
+getMode	getMode
+getTicks	getTicks
+plotCountDensity	plotCountDensity
+plotKnee	plotKnee
+plotSampleCounts	plotSampleCounts
+plotSampleCountsDownsampled	plotSampleCountsDownsampled

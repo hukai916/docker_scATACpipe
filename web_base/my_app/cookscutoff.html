@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <title></title>
+  </head>
+  <body>
+    <h1>The cooksCutoff parameter in DEseq2: default to TRUE</h1>
+    <h2>TRUE</h2>
+    <p>The p values and adjusted p values are set to NA for genes that contain a Cook’s distance above a cutoff for samples which have at least three replicates. Cook’s distance measures the magnitude of the influence of a single sample on the fitted coefficients for a gene, and a large value of Cook’s distance indicates an outlier count. For more detailed information, please refer to the section “Approach to count outliers“ at https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html</p>
+    <h2>FALSE</h2>
+    <p>No genes will be flagged with NA p values or adjusted p values because of a large Cook’s distance.</p>
+  </body>
+</html>
